@@ -94,6 +94,7 @@ data[is.na(data$Condition) | data$Condition < 1 | data$Condition > 5 ,]
 dim(data)
 data
 write.csv(data, "cleaned_house_price.csv", row.names=FALSE)
+#gathering numbers of rows after every cleaning process 
 rows_after <- c(
   n_initial, 
   n_no_dup, 
@@ -105,7 +106,7 @@ rows_after <- c(
   n_out_land, 
   n_out_floors
 )
-
+#gathering number of removed rows in every cleaning process 
 rows_removed <- c(
   0,
   n_initial - n_no_dup,
@@ -117,8 +118,7 @@ rows_removed <- c(
   n_out_living - n_out_land,
   n_out_land - n_out_floors
 )
-
-
+#creating summary table for data cleaning 
 summary_table <- data.frame(
   Step = c(
     "1. Initial Data",
@@ -134,6 +134,5 @@ summary_table <- data.frame(
   Remaining_Rows = rows_after,
   Removed_Rows = rows_removed
 )
-
-
+#printing summary table 
 print(summary_table)
