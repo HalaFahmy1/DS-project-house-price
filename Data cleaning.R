@@ -94,3 +94,46 @@ data[is.na(data$Condition) | data$Condition < 1 | data$Condition > 5 ,]
 dim(data)
 data
 write.csv(data, "cleaned_house_price.csv", row.names=FALSE)
+rows_after <- c(
+  n_initial, 
+  n_no_dup, 
+  n_no_na, 
+  n_no_blank, 
+  n_out_bed, 
+  n_out_bath, 
+  n_out_living, 
+  n_out_land, 
+  n_out_floors
+)
+
+rows_removed <- c(
+  0,
+  n_initial - n_no_dup,
+  n_no_dup - n_no_na,
+  n_no_na - n_no_blank,
+  n_no_blank - n_out_bed,
+  n_out_bed - n_out_bath,
+  n_out_bath - n_out_living,
+  n_out_living - n_out_land,
+  n_out_land - n_out_floors
+)
+
+
+summary_table <- data.frame(
+  Step = c(
+    "1. Initial Data",
+    "2. Remove Duplicates",
+    "3. Remove NA/NaN",
+    "4. Remove Blanks",
+    "5. Remove Bedrooms Outliers",
+    "6. Remove Bathrooms Outliers",
+    "7. Remove Living_Area Outliers",
+    "8. Remove Land_Area Outliers",
+    "9. Remove Floors Outliers"
+  ),
+  Remaining_Rows = rows_after,
+  Removed_Rows = rows_removed
+)
+
+
+print(summary_table)
