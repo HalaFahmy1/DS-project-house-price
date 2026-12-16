@@ -1,3 +1,5 @@
+data <- read.csv("cleaned_house_price.csv")
+
 # First Question: House Price Distribution
 summary(data$Price)
 # Histogram: House Price Distribution
@@ -42,15 +44,7 @@ price_frequency
 
 # Median Price by Bedrooms
 
-aggregate(Price ~ Bedrooms,
-          data = data,
-          FUN = median)
+aggregate(Price ~ Bedrooms,data = data,FUN = median)
 # Median Price by Condition
 
-aggregate(Price ~ Condition,
-          data = data,
-          FUN = median)
-aggregate(Price ~ Bedrooms,
-          data = data,
-          FUN = median)
-price_frequency
+aggregate(Price ~ Condition,data = data,FUN = median)
