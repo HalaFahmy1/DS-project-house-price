@@ -90,6 +90,8 @@ data[which(data$Floors%in%outlier6),]
 data = data[!(data$Floors%in%outlier6),]
 #number of rows after remove outlier values in floors column 
 n_no_out_floors <- nrow(data)
+#inspecting outlier values in year_built column
+outlier7 = boxplot (data$Year_Built)$out
 data[is.na(data$Condition) | data$Condition < 1 | data$Condition > 5 ,]
 dim(data)
 data
