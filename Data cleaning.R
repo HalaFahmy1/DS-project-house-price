@@ -56,7 +56,7 @@ outlier2
 ##priting rows of outlier values in bedrooms column 
 data[which(data$Bedrooms%in%outlier2),]
 #remove rows of outlier values in bedrooms column 
-data = data[!(data$Bedrooms%in%outlier2),]
+data = data[-which(data$Bedrooms%in%outlier2),]
 #number of rows after remove outlier values in bedrooms column
 n_no_out_bed <- nrow(data)
 ##inspecting outlier values in bathrooms  column 
@@ -66,7 +66,7 @@ outlier3
 #printing rows of outlier values in bathrooms column 
 data[which(data$Bathrooms%in%outlier3),]
 #remove rows of outlier values in bathrooms column 
-data = data[!(data$Bathrooms%in%outlier3),]
+data = data[-which(data$Bathrooms%in%outlier3),]
 #number of rows after remove outlier values in bathrooms column
 n_no_out_bath <- nrow(data)
 #inspecting outlier values in Living_Area column 
@@ -76,7 +76,7 @@ outlier4
 #printing rows of outlier values in Living_Area column 
 data[which(data$Living_Area%in%outlier4),]
 # remove rows of outlier values in Living_Area column 
-data = data[!(data$Living_Area%in%outlier4),]
+data = data[-which(data$Living_Area%in%outlier4),]
 #number of rows after remove outlier values in Living_Area column 
 n_no_out_living <- nrow(data)
 #inspecting outlier values in Land_Area column 
@@ -86,7 +86,7 @@ outlier5
 #printing rows of outlier values in Land_Area column 
 data[which(data$Land_Area%in%outlier5),]
 #remove rows of outlier values in Land_Area column 
-data = data[!(data$Land_Area%in%outlier5),]
+data = data[-which(data$Land_Area%in%outlier5),]
 #number of rows after remove outlier values in Land_Area column 
 n_no_out_land <- nrow(data)
 #inspecting outlier values in floors column 
@@ -154,8 +154,9 @@ summary_table <- data.frame(
 )
 #printing summary table 
 print(summary_table)
-#columns selected for IQR outlier inspection 
+#columns selected for IQR outlier inspection and before/after boxplots 
 cols_to_check <- c("Price" ,"Bedrooms", "Bathrooms", "Living_Area", "Land_Area", "Floors","Year_Built")
+#plotting before/after boxplots for each column,  Outliers are removed only for structural columns 
 for (col in cols_to_check){
   x_pre <- data_before_outliers[[col]]
 q1 <- quantile(x_pre, 0.25)
@@ -173,7 +174,7 @@ boxplot(data_after_outliers[[col]], main = paste(col, "- After"), col = "lightgr
 
 }
 par(mfrow = c(1, 1))
-
+#initializing summary table for IQR bounds , outlier counts , sample values and decision
 outlier_summary <- data.frame(
   Column = character(),
   Lower_Bound = numeric(),
@@ -182,7 +183,7 @@ outlier_summary <- data.frame(
   Outlier_Values = character(),
   Decision = character()
 )
-
+#populating outlier_summary for each checked column using pre_removal data
 for (col in cols_to_check) {
   x_val <- data_before_outliers[[col]]
   
