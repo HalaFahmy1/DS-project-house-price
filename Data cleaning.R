@@ -1,4 +1,4 @@
-data <- read.csv("/cloud/project/House_Price (1).csv")
+data <- read.csv("House_Price (1).csv")
 #dimension of data before cleaning 
 dim(data)
 #number of columns before cleaning and their names
