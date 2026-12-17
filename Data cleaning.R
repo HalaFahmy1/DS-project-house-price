@@ -215,7 +215,7 @@ for (col in cols_to_check) {
 }
 
 rownames(outlier_summary) <- NULL
-
+#printing outlier_summary table
 print(outlier_summary)
 
 write.csv(data, "cleaned_house_price.csv", row.names=FALSE)
