@@ -30,13 +30,13 @@ data[] <- lapply(data,function(col){
   }
   return (col)
 }
-  )
+)
 #how many blank entries 
 sum(is.na(data))
 #remove balnk entries
 data <- na.omit(data)
 #number of rows after remove blank entries 
-n-no_blank <-nrow(data)
+n_no_blank <-nrow(data)
 data_before_outliers <- data
 #inspecting outlier values in price column
 outlier1 = boxplot(data$Price)$out
@@ -101,7 +101,7 @@ data_after_outliers <- data
 #dimension of data after cleaning 
 dim(data)
 #number of columns after cleaning and their names
-ncols(data)
+ncol(data)
 names(data)
 #printing data after cleaning 
 data
@@ -112,11 +112,11 @@ rows_after <- c(
   n_no_dup, 
   n_no_na, 
   n_no_blank, 
-  n_out_bed, 
-  n_out_bath, 
-  n_out_living, 
-  n_out_land, 
-  n_out_floors
+  n_no_out_bed, 
+  n_no_out_bath, 
+  n_no_out_living, 
+  n_no_out_land, 
+  n_no_out_floors
 )
 #gathering number of removed rows in every cleaning process 
 rows_removed <- c(
@@ -124,11 +124,11 @@ rows_removed <- c(
   n_initial - n_no_dup,
   n_no_dup - n_no_na,
   n_no_na - n_no_blank,
-  n_no_blank - n_out_bed,
-  n_out_bed - n_out_bath,
-  n_out_bath - n_out_living,
-  n_out_living - n_out_land,
-  n_out_land - n_out_floors
+  n_no_blank - n_no_out_bed,
+  n_no_out_bed - n_no_out_bath,
+  n_no_out_bath - n_no_out_living,
+  n_no_out_living - n_no_out_land,
+  n_no_out_land - n_no_out_floors
 )
 #creating summary table for data cleaning 
 summary_table <- data.frame(
@@ -150,45 +150,71 @@ summary_table <- data.frame(
 print(summary_table)
 
 
-cols_to_check <- c("Price" "Bedrooms", "Bathrooms", "Living_Area", "Land_Area", "Floors","Year_Built")
-for (col in cols_to_check) 
+cols_to_check <- c("Price" ,"Bedrooms", "Bathrooms", "Living_Area", "Land_Area", "Floors","Year_Built")
+for (col in cols_to_check){
   x_pre <- data_before_outliers[[col]]
-  q1 <- quantile(x_pre, 0.25)
-  q3 <- quantile(x_pre, 0.75)
-  iqr_val <- IQR(x_pre)
-  low <- q1 - 1.5 * iqr_val
-  high <- q3 + 1.5 * iqr_val
-  out_vals <- x_pre[x_pre < low | x_pre > high]
-  par(mfrow = c(1, 2))
-  boxplot(x_pre, main = paste(col, "- Before"), col = "lightblue")
-  if (col != "Price" && col != "Year_Built") {
-    data_after_outliers <- data_after_outliers[!(data_after_outliers[[col]] %in% out_vals), ]
-  } boxplot(data_after_outliers[[col]], main = paste(col, "- After"), col = "lightgreen")
+q1 <- quantile(x_pre, 0.25)
+q3 <- quantile(x_pre, 0.75)
+iqr_val <- IQR(x_pre)
+low <- q1 - 1.5 * iqr_val
+high <- q3 + 1.5 * iqr_val
+out_vals <- x_pre[x_pre < low | x_pre > high]
+par(mfrow = c(1, 2))
+boxplot(x_pre, main = paste(col, "- Before"), col = "lightblue")
+if (col != "Price" && col != "Year_Built") {
+  data_after_outliers <- data_after_outliers[!(data_after_outliers[[col]] %in% out_vals), ]
+}
+boxplot(data_after_outliers[[col]], main = paste(col, "- After"), col = "lightgreen")
+
 }
 par(mfrow = c(1, 1))
+
 outlier_summary <- data.frame(
-  Column = character(),      
-  Lower_Bound = numeric(),    
-  Upper_Bound = numeric(),    
-  Outlier_Count = integer(),   
-  Outlier_Values = character(),   Decision = character())  
+  Column = character(),
+  Lower_Bound = numeric(),
+  Upper_Bound = numeric(),
+  Outlier_Count = integer(),
+  Outlier_Values = character(),
+  Decision = character()
+)
+
 for (col in cols_to_check) {
   x_val <- data_before_outliers[[col]]
-  q1 <- quantile(x_val, 0.25)
-  q3 <- quantile(x_val, 0.75)
-  iqr_val <- IQR(x_val)
+  
+  q1 <- unname(quantile(x_val, 0.25))
+  q3 <- unname(quantile(x_val, 0.75))
+  iqr_val <- unname(IQR(x_val))
+  
   low <- q1 - 1.5 * iqr_val
   high <- q3 + 1.5 * iqr_val
   outs <- x_val[x_val < low | x_val > high]
   decision_txt <- if (col == "Price" || col == "Year_Built") "Kept" else "Removed"
+  
+  vals_txt <- if (length(outs) == 0) {
+    "None"
+  } else if (length(outs) > 10) {
+    paste0(paste(head(outs, 10), collapse = ", "), ", ...")
+  } else {
+    paste(outs, collapse = ", ")
+  }
+  
   outlier_summary <- rbind(outlier_summary, data.frame(
     Column = col,
     Lower_Bound = low,
     Upper_Bound = high,
     Outlier_Count = length(outs),
-    Outlier_Values = paste(outs, collapse = ", ")
+    Outlier_Values = vals_txt,
+    Decision = decision_txt
   ))
 }
+
+rownames(outlier_summary) <- NULL
+
+print(outlier_summary)
+
+
+print(outlier_summary)
+
 print(outlier_summary)
 
 write.csv(data, "cleaned_house_price.csv", row.names=FALSE)
