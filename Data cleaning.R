@@ -1,6 +1,9 @@
 data <- read.csv("/cloud/project/House_Price (1).csv")
 #dimension of data before cleaning 
 dim(data)
+#number of columns before cleaning and their names
+ncol(data)
+names(data)
 #number of rows before cleaning 
 n_initial <- nrow(data)
 #identify duplicate rows
@@ -34,6 +37,7 @@ sum(is.na(data))
 data <- na.omit(data)
 #number of rows after remove blank entries 
 n-no_blank <-nrow(data)
+data_before_outliers <- data
 #inspecting outlier values in price column
 outlier1 = boxplot(data$Price)$out
 #printing outlier values in price column 
@@ -93,9 +97,15 @@ n_no_out_floors <- nrow(data)
 #inspecting outlier values in year_built column
 outlier7 = boxplot (data$Year_Built)$out
 data[is.na(data$Condition) | data$Condition < 1 | data$Condition > 5 ,]
+data_after_outliers <- data
+#dimension of data after cleaning 
 dim(data)
+#number of columns after cleaning and their names
+ncols(data)
+names(data)
+#printing data after cleaning 
 data
-write.csv(data, "cleaned_house_price.csv", row.names=FALSE)
+
 #gathering numbers of rows after every cleaning process 
 rows_after <- c(
   n_initial, 
@@ -138,3 +148,47 @@ summary_table <- data.frame(
 )
 #printing summary table 
 print(summary_table)
+
+
+cols_to_check <- c("Price" "Bedrooms", "Bathrooms", "Living_Area", "Land_Area", "Floors","Year_Built")
+for (col in cols_to_check) 
+  x_pre <- data_before_outliers[[col]]
+  q1 <- quantile(x_pre, 0.25)
+  q3 <- quantile(x_pre, 0.75)
+  iqr_val <- IQR(x_pre)
+  low <- q1 - 1.5 * iqr_val
+  high <- q3 + 1.5 * iqr_val
+  out_vals <- x_pre[x_pre < low | x_pre > high]
+  par(mfrow = c(1, 2))
+  boxplot(x_pre, main = paste(col, "- Before"), col = "lightblue")
+  if (col != "Price" && col != "Year_Built") {
+    data_after_outliers <- data_after_outliers[!(data_after_outliers[[col]] %in% out_vals), ]
+  } boxplot(data_after_outliers[[col]], main = paste(col, "- After"), col = "lightgreen")
+}
+par(mfrow = c(1, 1))
+outlier_summary <- data.frame(
+  Column = character(),      
+  Lower_Bound = numeric(),    
+  Upper_Bound = numeric(),    
+  Outlier_Count = integer(),   
+  Outlier_Values = character(),   Decision = character())  
+for (col in cols_to_check) {
+  x_val <- data_before_outliers[[col]]
+  q1 <- quantile(x_val, 0.25)
+  q3 <- quantile(x_val, 0.75)
+  iqr_val <- IQR(x_val)
+  low <- q1 - 1.5 * iqr_val
+  high <- q3 + 1.5 * iqr_val
+  outs <- x_val[x_val < low | x_val > high]
+  decision_txt <- if (col == "Price" || col == "Year_Built") "Kept" else "Removed"
+  outlier_summary <- rbind(outlier_summary, data.frame(
+    Column = col,
+    Lower_Bound = low,
+    Upper_Bound = high,
+    Outlier_Count = length(outs),
+    Outlier_Values = paste(outs, collapse = ", ")
+  ))
+}
+print(outlier_summary)
+
+write.csv(data, "cleaned_house_price.csv", row.names=FALSE)
