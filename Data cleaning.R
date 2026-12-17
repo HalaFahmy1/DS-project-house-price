@@ -1,4 +1,6 @@
 data <- read.csv("House_Price (1).csv")
+#printing data before cleaning 
+data
 #dimension of data before cleaning 
 dim(data)
 #number of columns before cleaning and their names
@@ -24,7 +26,9 @@ n_no_na <- nrow(data)
 # identify missing values including blank values 
 data[] <- lapply(data,function(col){
   if(is.character(col)){
+    #remove spaces 
     trimmed <- trimws(col)
+    #converting blank entries into NA values
     trimmed [trimmed ==""]<-NA
     return (trimmed)
   }
@@ -37,6 +41,7 @@ sum(is.na(data))
 data <- na.omit(data)
 #number of rows after remove blank entries 
 n_no_blank <-nrow(data)
+#saving a copy of data before removing outlier values 
 data_before_outliers <- data
 #inspecting outlier values in price column
 outlier1 = boxplot(data$Price)$out
@@ -96,7 +101,9 @@ data = data[!(data$Floors%in%outlier6),]
 n_no_out_floors <- nrow(data)
 #inspecting outlier values in year_built column
 outlier7 = boxplot (data$Year_Built)$out
+#checking invalid values in Condition column (expected scale is from 1 to 5)
 data[is.na(data$Condition) | data$Condition < 1 | data$Condition > 5 ,]
+#saving a copy of data after removing outlier values 
 data_after_outliers <- data
 #dimension of data after cleaning 
 dim(data)
@@ -105,7 +112,6 @@ ncol(data)
 names(data)
 #printing data after cleaning 
 data
-
 #gathering numbers of rows after every cleaning process 
 rows_after <- c(
   n_initial, 
@@ -148,8 +154,7 @@ summary_table <- data.frame(
 )
 #printing summary table 
 print(summary_table)
-
-
+#columns selected for IQR outlier inspection 
 cols_to_check <- c("Price" ,"Bedrooms", "Bathrooms", "Living_Area", "Land_Area", "Floors","Year_Built")
 for (col in cols_to_check){
   x_pre <- data_before_outliers[[col]]
@@ -209,11 +214,6 @@ for (col in cols_to_check) {
 }
 
 rownames(outlier_summary) <- NULL
-
-print(outlier_summary)
-
-
-print(outlier_summary)
 
 print(outlier_summary)
 
