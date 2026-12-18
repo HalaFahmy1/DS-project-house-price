@@ -44,13 +44,13 @@ n_no_blank <-nrow(data)
 #saving a copy of data before removing outlier values 
 data_before_outliers <- data
 #inspecting outlier values in price column
-outlier1 = boxplot(data$Price)$out
+outlier1 = boxplot(data$Price,main="price_outlier check")$out
 #printing outlier values in price column 
 outlier1
 #printing rows of outlier values in price column 
 data[which(data$Price%in%outlier1),]
 #inspecting outlier values in bedrooms column 
-outlier2 = boxplot(data$Bedrooms)$out
+outlier2 = boxplot(data$Bedrooms,main="bedrooms outlier check")$out
 #printing outlier values in bedrooms column 
 outlier2
 ##priting rows of outlier values in bedrooms column 
@@ -60,7 +60,7 @@ data = data[-which(data$Bedrooms%in%outlier2),]
 #number of rows after remove outlier values in bedrooms column
 n_no_out_bed <- nrow(data)
 ##inspecting outlier values in bathrooms  column 
-outlier3 = boxplot(data$Bathrooms)$out
+outlier3 = boxplot(data$Bathrooms,main="bathrooms outlier check")$out
 #printing outlier values in bathrooms column 
 outlier3
 #printing rows of outlier values in bathrooms column 
@@ -70,7 +70,7 @@ data = data[-which(data$Bathrooms%in%outlier3),]
 #number of rows after remove outlier values in bathrooms column
 n_no_out_bath <- nrow(data)
 #inspecting outlier values in Living_Area column 
-outlier4 = boxplot(data$Living_Area)$out
+outlier4 = boxplot(data$Living_Area,main="Living_Area outlier check")$out
 #printing outlier values in Living_Area column 
 outlier4
 #printing rows of outlier values in Living_Area column 
@@ -80,7 +80,7 @@ data = data[-which(data$Living_Area%in%outlier4),]
 #number of rows after remove outlier values in Living_Area column 
 n_no_out_living <- nrow(data)
 #inspecting outlier values in Land_Area column 
-outlier5 = boxplot (data$Land_Area)$out
+outlier5 = boxplot (data$Land_Area,main="Land_Area outlier check")$out
 #printing outlier values in Land_Area column 
 outlier5
 #printing rows of outlier values in Land_Area column 
@@ -90,7 +90,7 @@ data = data[-which(data$Land_Area%in%outlier5),]
 #number of rows after remove outlier values in Land_Area column 
 n_no_out_land <- nrow(data)
 #inspecting outlier values in floors column 
-outlier6 = boxplot(data$Floors)$out
+outlier6 = boxplot(data$Floors,main="floors outlier check")$out
 #printing outlier values in floors column 
 outlier6
 #printing rows of outlier values in floors column 
@@ -100,7 +100,7 @@ data = data[!(data$Floors%in%outlier6),]
 #number of rows after remove outlier values in floors column 
 n_no_out_floors <- nrow(data)
 #inspecting outlier values in year_built column
-outlier7 = boxplot (data$Year_Built)$out
+outlier7 = boxplot (data$Year_Built,main="Year_Built outlier check")$out
 #checking invalid values in Condition column (expected scale is from 1 to 5)
 data[is.na(data$Condition) | data$Condition < 1 | data$Condition > 5 ,]
 #saving a copy of data after removing outlier values 
