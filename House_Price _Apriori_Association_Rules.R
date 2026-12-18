@@ -64,7 +64,7 @@ length(rules_2)
 
 #Q2: which rules are most useful considering support , confidence and lift?
 rules_pos<- subset(rules ,  support> 0.05 & confidence >0.6 & lift> 1.0)
-inspect(head(sort(rules_pos , by = c("lift" ,"support", "confidence"), 10)))
+inspect(head(sort(rules_pos , by = c("lift" ,"support", "confidence")),10))
 #Strongest and most useful rules: 
 #[1]{Year_Built= old, Bathrooms=small , Floors=1}     => {Bedrooms=2} , with lift=5.1, support=5.1% , conf=67.5%.
 #[4]{Living_Area=small , Year_Built=old , Bedrooms=2} => {Bathrooms=small} , with lift=4.69, support=5.04% , conf=90.3%.
